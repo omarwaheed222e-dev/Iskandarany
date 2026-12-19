@@ -60,8 +60,15 @@
         <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white"><i class="ph ph-x text-xl"></i></button>
       </div>
       <div class="space-y-1">
-        <label class="text-xs text-slate-300 font-bold">مفتاح Gemini API (اختياري — يُخزن محلياً)</label>
+        <label class="text-xs text-slate-300 font-bold">مفتاح Gemini API (يُخزن محلياً على جهازك)</label>
         <input type="password" id="api-input" dir="ltr" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono">
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs text-emerald-300 font-bold">موديل Gemini</label>
+        <select id="model-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
       </div>
       <div class="space-y-1">
         <label class="text-xs text-sky-300 font-bold">اهتماماتك</label>
@@ -71,6 +78,10 @@
         <label class="text-xs text-amber-300 font-bold">اهتمامات صحابك (أولوية قصوى)</label>
         <input type="text" id="friends-int-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
       </div>
+      <label class="flex items-center gap-2 text-xs text-slate-300 pt-1 cursor-pointer">
+        <input type="checkbox" id="fallback-toggle" class="rounded">
+        <span>السماح بالرد الاحتياطي (Fallback) لو فشل الاتصال</span>
+      </label>
       <div class="flex justify-between items-center pt-2">
         <button type="button" onclick="lockOwner()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold">قفل الآن</button>
         <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">حفظ</button>
@@ -88,7 +99,7 @@
           </div>
           <div>
             <h1 class="text-lg font-black leading-none">إسكندراني</h1>
-            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.0</p>
+            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.1</p>
           </div>
         </div>
         <button type="button" onclick="togglePinAction()" id="pin-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">قفل المالك</button>
@@ -118,10 +129,10 @@
 
     <!-- CHAT -->
     <section id="t-chat" class="t-sec flex-1 flex flex-col overflow-hidden">
-      <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+      <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي</div>
-          <div id="mode-lbl" class="text-[11px] text-sky-400">وضع إسكندراني السريع جاهز</div>
+          <div id="mode-lbl" class="text-[11px] text-amber-300">غير متصل بـ Gemini (أضف المفتاح من الإعدادات)</div>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="clearChat()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold">مسح</button>
@@ -148,7 +159,7 @@
 
       <form onsubmit="onSend(event)" class="p-3 bg-slate-900 flex gap-2">
         <input id="inp" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 bg-slate-800 border border-slate-700 rounded-full px-4 py-2.5 text-sm outline-none focus:border-sky-400">
-        <button type="submit" class="px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">إرسال</button>
+        <button id="send-btn" type="submit" class="px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">إرسال</button>
       </form>
     </section>
 
@@ -201,7 +212,6 @@
         </div>
       </div>
 
-      <!-- Quick Bill Splitter -->
       <div class="p-4 rounded-2xl bg-slate-900 border border-amber-500/30 space-y-3 max-w-lg">
         <div class="font-extrabold text-amber-300 text-sm">حاسبة قعدة الصحاب (تقسيم الحساب)</div>
         <div class="grid grid-cols-2 gap-2">
@@ -235,10 +245,23 @@
 
     let speakOn = false;
     let pinMode = 'check';
+    let isSending = false;
     let ownerUnlocked = !store.get('alex_pin_hash');
-    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند"}');
+    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند","model":"gemini-2.5-flash","allowFallback":true}');
     let alerts = JSON.parse(store.get('alex_alerts') || '[{"t":"تركيز صحابك","b":"متابعة الكورة والتريندات شغالة في الشلة."},{"t":"اهتماماتك","b":"راجع خطة المشاريع والأسواق النهاردة."}]');
     let history = JSON.parse(store.get('alex_history') || '[]');
+
+    function updateModeLabel(){
+      const hasKey = !!(store.get('alex_key') || '').trim();
+      const lbl = document.getElementById('mode-lbl');
+      if(hasKey){
+        lbl.className = 'text-[11px] text-emerald-400';
+        lbl.textContent = `متصل بـ Gemini (${prefs.model || 'gemini-2.5-flash'})`;
+      } else {
+        lbl.className = 'text-[11px] text-amber-300';
+        lbl.textContent = 'غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح';
+      }
+    }
 
     async function hashPin(pin){
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
@@ -252,7 +275,7 @@
       else btn.textContent = ownerUnlocked ? 'مفتوح (قفل)' : 'قفل المالك';
     }
 
-    function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(window.__t); window.__t=setTimeout(()=>el.classList.add('hidden'),2200); }
+    function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(window.__t); window.__t=setTimeout(()=>el.classList.add('hidden'),2400); }
     function tab(name){
       document.querySelectorAll('.t-sec').forEach(s=>s.classList.add('hidden'));
       document.getElementById('t-'+name).classList.remove('hidden');
@@ -325,17 +348,21 @@
     function openSettings(){
       if(store.get('alex_pin_hash') && !ownerUnlocked){ togglePinAction(); return; }
       document.getElementById('api-input').value = store.get('alex_key') || '';
+      document.getElementById('model-input').value = prefs.model || 'gemini-2.5-flash';
       document.getElementById('user-int-input').value = prefs.user;
       document.getElementById('friends-int-input').value = prefs.friends;
+      document.getElementById('fallback-toggle').checked = prefs.allowFallback !== false;
       document.getElementById('settings-modal').classList.remove('hidden');
     }
     function closeSettings(){ document.getElementById('settings-modal').classList.add('hidden'); }
     function saveSettings(){
       store.set('alex_key', document.getElementById('api-input').value.trim());
+      prefs.model = document.getElementById('model-input').value || 'gemini-2.5-flash';
       prefs.user = document.getElementById('user-int-input').value.trim() || prefs.user;
       prefs.friends = document.getElementById('friends-int-input').value.trim() || prefs.friends;
+      prefs.allowFallback = document.getElementById('fallback-toggle').checked;
       store.set('alex_prefs', JSON.stringify(prefs));
-      document.getElementById('mode-lbl').textContent = store.get('alex_key') ? 'متصل بـ Gemini API' : 'وضع إسكندراني السريع جاهز';
+      updateModeLabel();
       closeSettings(); toast('تم حفظ الإعدادات');
     }
 
@@ -363,13 +390,14 @@
       const box = document.getElementById('msgs');
       const d = document.createElement('div');
       d.className = `msg-in max-w-3xl mx-auto flex ${role==='user'?'justify-start':'justify-end'}`;
-      d.innerHTML = `<div class="${role==='user'?'bg-sky-600 text-white':'bg-slate-900 border border-slate-800 text-slate-100'} rounded-2xl px-4 py-2.5 text-sm max-w-[85%]">${esc(txt)}</div>`;
+      d.innerHTML = `<div class="${role==='user'?'bg-sky-600 text-white':'bg-slate-900 border border-slate-800 text-slate-100'} rounded-2xl px-4 py-2.5 text-sm max-w-[85%] whitespace-pre-wrap">${esc(txt)}</div>`;
       box.appendChild(d); box.scrollTop = box.scrollHeight;
       if(save){
         history.push({role, txt});
         history = history.slice(-50);
         store.set('alex_history', JSON.stringify(history));
       }
+      return d;
     }
     function clearChat(){
       history = [];
@@ -379,33 +407,81 @@
     }
     function quickSend(t){ document.getElementById('inp').value = t; document.querySelector('#t-chat form').requestSubmit(); }
 
+    function localFallback(txt, reason){
+      let base = '';
+      if(/نكتة/.test(txt)) base = 'مرة إسكندراني راح البحر قاله: مالك هادي كده؟ البحر قاله: أصل المية خلصت من كتر السيلفي.';
+      else if(/أكلة|حلوة/.test(txt)) base = 'كبدة من محطة الرمل أو سمك من الأنفوشي، وبعدها تحلية على الكورنيش.';
+      else if(/مخنوق|تعبان|زعلان/.test(txt)) base = 'حقك عليا يا ابن جهتي، خد نفس عالبحر وفضفضلي، أنا سامعك ومش هسيبك.';
+      else if(/صحاب|كورة|تريند/.test(txt)) base = `مركّز مع صحابك أهو (${prefs.friends})، تحب نطلع زاوية كلام ولا نعمل إشعار؟`;
+      else base = `على عيني يا ابن جهتي، بخصوص "${txt}" رأيي نبدأ بخطوة سريعة وعملية النهاردة.`;
+      return reason ? `${base}\n\n[تنبيه اتصال: ${reason}]` : base;
+    }
+
     async function onSend(e){
       e.preventDefault();
+      if(isSending) return;
       const inp = document.getElementById('inp');
+      const btn = document.getElementById('send-btn');
       const txt = inp.value.trim(); if(!txt) return;
       inp.value = '';
       addMsg('user', txt);
+
+      const typingEl = addMsg('bot', 'بيفكرلك على الكورنيش...', false);
+      isSending = true;
+      btn.disabled = true;
+
       let reply = '';
-      const key = store.get('alex_key');
+      const key = (store.get('alex_key') || '').trim();
+      const model = prefs.model || 'gemini-2.5-flash';
+
       if(key){
         try{
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{
-            method:'POST', headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({ contents:[{role:'user',parts:[{text:txt}]}], systemInstruction:{parts:[{text:'أنت إسكندراني، رد باللهجة الإسكندرانية الحديثة فقط وبتركيز على اهتمامات الصحاب: '+prefs.friends}]} })
+          const contents = [
+            ...history.slice(-10).map(m => ({
+              role: m.role === 'user' ? 'user' : 'model',
+              parts: [{ text: String(m.txt || '') }]
+            }))
+          ];
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify({
+              contents,
+              systemInstruction: {
+                parts: [{
+                  text: `أنت إسكندراني، رد باللهجة الإسكندرانية الحديثة بتفاعل حقيقي وطبيعي بدون قوالب ثابتة. اهتمامات المستخدم: ${prefs.user}. اهتمامات الصحاب (أولوية): ${prefs.friends}.`
+                }]
+              }
+            })
           });
           const j = await r.json();
-          reply = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        }catch(err){}
+          if(!r.ok){
+            throw new Error(j?.error?.message || `HTTP ${r.status}`);
+          }
+          reply = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+          if(!reply) throw new Error('الرد رجع فاضي');
+        } catch(err){
+          console.error('[Gemini Error]:', err);
+          if(prefs.allowFallback !== false){
+            reply = localFallback(txt, err.message || 'فشل الاتصال');
+          } else {
+            reply = `حصل خطأ في الاتصال بـ Gemini: ${err.message || 'فشل الاتصال'}`;
+          }
+        }
+      } else {
+        reply = prefs.allowFallback !== false
+          ? localFallback(txt, 'مفيش مفتاح Gemini متسجل — افتح الإعدادات وأضفه')
+          : 'أضف مفتاح Gemini API من الإعدادات الأول.';
       }
-      if(!reply){
-        if(/نكتة/.test(txt)) reply = 'مرة إسكندراني راح البحر قاله: مالك هادي كده؟ البحر قاله: أصل المية خلصت من كتر السيلفي.';
-        else if(/أكلة|حلوة/.test(txt)) reply = 'كبدة من محطة الرمل أو سمك من الأنفوشي، وبعدها تحلية على الكورنيش.';
-        else if(/مخنوق|تعبان|زعلان/.test(txt)) reply = 'حقك عليا يا ابن جهتي، خد نفس عالبحر وفضفضلي، أنا سامعك ومش هسيبك.';
-        else if(/صحاب|كورة|تريند/.test(txt)) reply = `مركّز مع صحابك أهو (${prefs.friends})، تحب نطلع زاوية كلام ولا نعمل إشعار؟`;
-        else reply = `على عيني يا ابن جهتي، بخصوص "${txt}" رأيي نبدأ بخطوة سريعة وعملية النهاردة.`;
-      }
+
+      typingEl.remove();
       addMsg('bot', reply);
       say(reply);
+      isSending = false;
+      btn.disabled = false;
     }
 
     // Canvas photo editor
@@ -478,7 +554,7 @@
 
     // Init
     updatePinBtn();
-    if(store.get('alex_key')) document.getElementById('mode-lbl').textContent = 'متصل بـ Gemini API';
+    updateModeLabel();
     history.forEach(m => addMsg(m.role, m.txt, false));
     if('serviceWorker' in navigator){
       navigator.serviceWorker.register('./sw.js').catch(()=>{});
