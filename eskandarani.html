@@ -35,61 +35,6 @@
   <!-- Toast -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-sky-600 text-white px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold"></div>
 
-  <!-- Owner PIN Modal -->
-  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 space-y-4">
-      <h3 id="pin-title" class="font-extrabold text-lg text-amber-300">حماية المالك</h3>
-      <p id="pin-desc" class="text-xs text-slate-300">اكتب رمز المالك واضغط تم.</p>
-      <input type="password" id="pin-input" placeholder="مثال: 1234" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-sm outline-none focus:border-sky-400">
-      <div id="pin-feedback" class="text-xs text-rose-400 min-h-[18px]"></div>
-      <div class="flex justify-between items-center gap-2">
-        <button type="button" onclick="resetPin()" class="text-[11px] text-slate-400 hover:text-rose-300">إعادة ضبط الرمز</button>
-        <div class="flex gap-2">
-          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">إلغاء</button>
-          <button type="button" onclick="submitPin()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">تم</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-white">إعدادات إسكندراني — Omar Waheed</h3>
-        <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white"><i class="ph ph-x text-xl"></i></button>
-      </div>
-      <div class="space-y-1">
-        <label class="text-xs text-slate-300 font-bold">مفتاح Gemini API (يُخزن محلياً على جهازك)</label>
-        <input type="password" id="api-input" dir="ltr" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono">
-      </div>
-      <div class="space-y-1">
-        <label class="text-xs text-emerald-300 font-bold">موديل Gemini</label>
-        <select id="model-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (موصى به)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-        </select>
-      </div>
-      <div class="space-y-1">
-        <label class="text-xs text-sky-300 font-bold">اهتماماتك</label>
-        <input type="text" id="user-int-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-      </div>
-      <div class="space-y-1">
-        <label class="text-xs text-amber-300 font-bold">اهتمامات صحابك (أولوية قصوى)</label>
-        <input type="text" id="friends-int-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-      </div>
-      <label class="flex items-center gap-2 text-xs text-slate-300 pt-1 cursor-pointer">
-        <input type="checkbox" id="fallback-toggle" class="rounded">
-        <span>السماح بالرد الاحتياطي (Fallback) لو فشل الاتصال</span>
-      </label>
-      <div class="flex justify-between items-center pt-2">
-        <button type="button" onclick="lockOwner()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold">قفل الآن</button>
-        <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">حفظ</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Sidebar -->
   <aside class="bg-slate-900 border-b md:border-b-0 md:border-l border-slate-800 md:w-72 flex md:flex-col justify-between p-3 md:p-4 flex-shrink-0">
     <div class="space-y-4 w-full">
@@ -103,7 +48,6 @@
             <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.2 • Omar Waheed</p>
           </div>
         </div>
-        <button type="button" onclick="togglePinAction()" id="pin-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">قفل المالك</button>
       </div>
       <nav class="hidden md:flex flex-col gap-1.5">
         <button type="button" onclick="tab('chat')" id="n-chat" class="nav-b text-right px-4 py-3 rounded-2xl bg-sky-500/15 text-sky-300 font-bold text-sm">دردشة إسكندراني</button>
@@ -133,11 +77,10 @@
       <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي — Omar Waheed</div>
-          <div id="mode-lbl" class="text-[11px] text-amber-300">غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح</div>
+          <div id="mode-lbl" class="text-[11px] text-emerald-400">متصل بـ Gemini</div>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="clearChat()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold">مسح</button>
-          <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">إعدادات</button>
           <button type="button" onclick="toggleSpeak()" id="spk-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">صوت: off</button>
         </div>
       </header>
@@ -245,36 +188,10 @@
     const esc = s => String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
     let speakOn = false;
-    let pinMode = 'check';
     let isSending = false;
-    let ownerUnlocked = !store.get('alex_pin_hash');
-    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند","model":"gemini-3.5-flash-lite","allowFallback":true}');
+    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند"}');
     let alerts = JSON.parse(store.get('alex_alerts') || '[{"t":"تركيز صحابك","b":"متابعة الكورة والتريندات شغالة في الشلة."},{"t":"اهتماماتك","b":"راجع خطة المشاريع والأسواق النهاردة."}]');
     let history = JSON.parse(store.get('alex_history') || '[]');
-
-    function updateModeLabel(){
-      const hasKey = !!(store.get('alex_key') || '').trim();
-      const lbl = document.getElementById('mode-lbl');
-      if(hasKey){
-        lbl.className = 'text-[11px] text-emerald-400';
-        lbl.textContent = `متصل بـ Gemini (${prefs.model || 'gemini-3.5-flash-lite'})`;
-      } else {
-        lbl.className = 'text-[11px] text-amber-300';
-        lbl.textContent = 'غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح';
-      }
-    }
-
-    async function hashPin(pin){
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
-      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-    }
-
-    function updatePinBtn(){
-      const btn = document.getElementById('pin-btn');
-      const hasPin = !!store.get('alex_pin_hash');
-      if(!hasPin) btn.textContent = 'تعيين رمز';
-      else btn.textContent = ownerUnlocked ? 'مفتوح (قفل)' : 'قفل المالك';
-    }
 
     function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(window.__t); window.__t=setTimeout(()=>el.classList.add('hidden'),2400); }
     function tab(name){
@@ -307,64 +224,6 @@
       if(!('Notification' in window)){ toast('المتصفح لا يدعم الإشعارات'); return; }
       const p = await Notification.requestPermission();
       toast(p === 'granted' ? 'تم تفعيل الإشعارات' : 'لم يتم السماح بالإشعارات');
-    }
-
-    // PIN flow
-    function togglePinAction(){
-      const saved = store.get('alex_pin_hash');
-      if(saved && ownerUnlocked){ lockOwner(); return; }
-      pinMode = saved ? 'check' : 'set';
-      document.getElementById('pin-title').textContent = saved ? 'تأكيد رمز المالك' : 'تعيين رمز المالك';
-      document.getElementById('pin-desc').textContent = saved ? 'اكتب الرمز واضغط تم لفتح الإعدادات.' : 'اكتب رمز جديد لحماية الإعدادات واضغط تم.';
-      document.getElementById('pin-input').value = '';
-      document.getElementById('pin-feedback').textContent = '';
-      document.getElementById('pin-modal').classList.remove('hidden');
-    }
-    function lockOwner(){ ownerUnlocked = false; closeSettings(); updatePinBtn(); toast('تم قفل الإعدادات'); }
-    function resetPin(){ store.del('alex_pin_hash'); ownerUnlocked = true; closePinModal(); updatePinBtn(); toast('تم إعادة ضبط الرمز'); }
-    function closePinModal(){ document.getElementById('pin-modal').classList.add('hidden'); }
-    async function submitPin(){
-      const val = document.getElementById('pin-input').value.trim();
-      const fb = document.getElementById('pin-feedback');
-      if(!val){ fb.textContent = 'اكتب رمز الأول يا ابن جهتي.'; return; }
-      const h = await hashPin(val);
-      if(pinMode === 'set'){
-        store.set('alex_pin_hash', h);
-        ownerUnlocked = true;
-        closePinModal(); updatePinBtn();
-        toast('تم تعيين رمز المالك بنجاح');
-        openSettings();
-      } else {
-        if(h === store.get('alex_pin_hash')){
-          ownerUnlocked = true;
-          closePinModal(); updatePinBtn();
-          toast('تم الفتح، أهلاً بـ Omar Waheed');
-          openSettings();
-        } else {
-          fb.textContent = 'الرمز غلط، جرب تاني.';
-        }
-      }
-    }
-
-    function openSettings(){
-      if(store.get('alex_pin_hash') && !ownerUnlocked){ togglePinAction(); return; }
-      document.getElementById('api-input').value = store.get('alex_key') || '';
-      document.getElementById('model-input').value = prefs.model || 'gemini-3.5-flash-lite';
-      document.getElementById('user-int-input').value = prefs.user;
-      document.getElementById('friends-int-input').value = prefs.friends;
-      document.getElementById('fallback-toggle').checked = prefs.allowFallback !== false;
-      document.getElementById('settings-modal').classList.remove('hidden');
-    }
-    function closeSettings(){ document.getElementById('settings-modal').classList.add('hidden'); }
-    function saveSettings(){
-      store.set('alex_key', document.getElementById('api-input').value.trim());
-      prefs.model = document.getElementById('model-input').value || 'gemini-3.5-flash-lite';
-      prefs.user = document.getElementById('user-int-input').value.trim() || prefs.user;
-      prefs.friends = document.getElementById('friends-int-input').value.trim() || prefs.friends;
-      prefs.allowFallback = document.getElementById('fallback-toggle').checked;
-      store.set('alex_prefs', JSON.stringify(prefs));
-      updateModeLabel();
-      closeSettings(); toast('تم حفظ الإعدادات');
     }
 
     function toggleSpeak(){
@@ -432,50 +291,22 @@
       btn.disabled = true;
 
       let reply = '';
-      const key = (store.get('alex_key') || '').trim();
-      const model = prefs.model || 'gemini-3.5-flash-lite';
-
-      if(key){
-        try{
-          const contents = [
-            ...history.slice(-10).map(m => ({
-              role: m.role === 'user' ? 'user' : 'model',
-              parts: [{ text: String(m.txt || '') }]
-            }))
-          ];
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': key
-            },
-            body: JSON.stringify({
-              contents,
-              systemInstruction: {
-                parts: [{
-                  text: `أنت إسكندراني، مساعد Omar Waheed. رد باللهجة الإسكندرانية الحديثة بتفاعل حقيقي وطبيعي بدون قوالب ثابتة. اهتمامات المستخدم: ${prefs.user}. اهتمامات الصحاب (أولوية): ${prefs.friends}.`
-                }]
-              }
-            })
-          });
-          const j = await r.json();
-          if(!r.ok){
-            throw new Error(j?.error?.message || `HTTP ${r.status}`);
-          }
-          reply = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
-          if(!reply) throw new Error('الرد رجع فاضي');
-        } catch(err){
-          console.error('[Gemini Error]:', err);
-          if(prefs.allowFallback !== false){
-            reply = localFallback(txt, err.message || 'فشل الاتصال');
-          } else {
-            reply = `حصل خطأ في الاتصال بـ Gemini: ${err.message || 'فشل الاتصال'}`;
-          }
-        }
-      } else {
-        reply = prefs.allowFallback !== false
-          ? localFallback(txt, 'مفيش مفتاح Gemini متسجل — افتح الإعدادات وأضفه')
-          : 'أضف مفتاح Gemini API من الإعدادات الأول.';
+      try{
+        const r = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            history: history.slice(-10),
+            prefs: { user: prefs.user, friends: prefs.friends }
+          })
+        });
+        const j = await r.json().catch(() => ({}));
+        if(!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
+        reply = String(j?.reply || '').trim();
+        if(!reply) throw new Error('الرد رجع فاضي');
+      } catch(err){
+        console.error('[Gemini Error]:', err);
+        reply = localFallback(txt, err.message || 'فشل الاتصال');
       }
 
       typingEl.remove();
@@ -554,8 +385,7 @@
     }
 
     // Init
-    updatePinBtn();
-    updateModeLabel();
+    store.del('alex_key');
     history.forEach(m => addMsg(m.role, m.txt, false));
     if('serviceWorker' in navigator){
       navigator.serviceWorker.register('./sw.js').catch(()=>{});
