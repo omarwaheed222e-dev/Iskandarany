@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>إسكندراني — مساعدك الذكي من عروس البحر</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .alex-grad { background: linear-gradient(90deg, #38bdf8, #2dd4bf, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .msg-in { animation: up 0.2s ease-out; }
+    @keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col md:flex-row">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-sky-600 text-white px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold"></div>
+
+  <!-- Owner PIN Modal -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <h3 id="pin-title" class="font-extrabold text-lg text-amber-300">حماية المالك</h3>
+      <p id="pin-desc" class="text-xs text-slate-300">اكتب رمز المالك واضغط تم.</p>
+      <input type="password" id="pin-input" placeholder="مثال: 1234" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-sm outline-none focus:border-sky-400">
+      <div id="pin-feedback" class="text-xs text-rose-400 min-h-[18px]"></div>
+      <div class="flex justify-between items-center gap-2">
+        <button type="button" onclick="resetPin()" class="text-[11px] text-slate-400 hover:text-rose-300">إعادة ضبط الرمز</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">إلغاء</button>
+          <button type="button" onclick="submitPin()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">تم</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-white">إعدادات إسكندراني</h3>
+        <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white"><i class="ph ph-x text-xl"></i></button>
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs text-slate-300 font-bold">مفتاح Gemini API (اختياري — يُخزن محلياً)</label>
+        <input type="password" id="api-input" dir="ltr" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono">
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs text-sky-300 font-bold">اهتماماتك</label>
+        <input type="text" id="user-int-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="space-y-1">
+        <label class="text-xs text-amber-300 font-bold">اهتمامات صحابك (أولوية قصوى)</label>
+        <input type="text" id="friends-int-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <button type="button" onclick="lockOwner()" class="px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-bold">قفل الآن</button>
+        <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="bg-slate-900 border-b md:border-b-0 md:border-l border-slate-800 md:w-72 flex md:flex-col justify-between p-3 md:p-4 flex-shrink-0">
+    <div class="space-y-4 w-full">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-amber-400 flex items-center justify-center text-slate-950 font-black">
+            <i class="ph-fill ph-anchor text-2xl"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-black leading-none">إسكندراني</h1>
+            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.0</p>
+          </div>
+        </div>
+        <button type="button" onclick="togglePinAction()" id="pin-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">قفل المالك</button>
+      </div>
+      <nav class="hidden md:flex flex-col gap-1.5">
+        <button type="button" onclick="tab('chat')" id="n-chat" class="nav-b text-right px-4 py-3 rounded-2xl bg-sky-500/15 text-sky-300 font-bold text-sm">دردشة إسكندراني</button>
+        <button type="button" onclick="tab('radar')" id="n-radar" class="nav-b text-right px-4 py-3 rounded-2xl text-slate-400 hover:bg-slate-800 font-semibold text-sm">رادار الإشعارات والصحاب</button>
+        <button type="button" onclick="tab('photo')" id="n-photo" class="nav-b text-right px-4 py-3 rounded-2xl text-slate-400 hover:bg-slate-800 font-semibold text-sm">استوديو الصور</button>
+        <button type="button" onclick="tab('offline')" id="n-offline" class="nav-b text-right px-4 py-3 rounded-2xl text-slate-400 hover:bg-slate-800 font-semibold text-sm">أوفلاين وإسعافات</button>
+      </nav>
+    </div>
+    <div class="hidden md:block text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+      © جميع الحقوق والأرباح محفوظة للمالك فقط.
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 flex flex-col h-full overflow-hidden pb-14 md:pb-0">
+    <!-- Banner -->
+    <div id="banner" class="mx-3 mt-2 px-4 py-2 rounded-2xl bg-sky-950/80 border border-amber-400/30 flex items-center justify-between gap-2 text-xs">
+      <span id="banner-text" class="font-bold text-amber-200 truncate">رادار إسكندراني شغال: متابعة اهتماماتك واهتمامات صحابك.</span>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" onclick="enableBrowserNotify()" class="px-2 py-1 rounded-lg bg-slate-800 text-sky-300 font-bold">إشعارات</button>
+        <button type="button" onclick="pushAlert()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black">تنبيه</button>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <section id="t-chat" class="t-sec flex-1 flex flex-col overflow-hidden">
+      <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي</div>
+          <div id="mode-lbl" class="text-[11px] text-sky-400">وضع إسكندراني السريع جاهز</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearChat()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold">مسح</button>
+          <button type="button" onclick="openSettings()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">إعدادات</button>
+          <button type="button" onclick="toggleSpeak()" id="spk-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">صوت: off</button>
+        </div>
+      </header>
+
+      <div id="msgs" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div id="hero" class="max-w-3xl mx-auto my-4 p-6 rounded-3xl bg-gradient-to-l from-sky-950 via-slate-900 to-cyan-950 border border-sky-500/30 space-y-3">
+          <div class="text-xs font-bold text-amber-300">قلعة قايتباي • مكتبة إسكندرية • كوبري ستانلي</div>
+          <h2 class="text-3xl md:text-4xl font-black alex-grad">عامل إيه يا ابن جهتي</h2>
+          <p class="text-sm text-slate-300">احكيلي يومك، اطلب حسبة، أو اسأل عن إسكندرية والأسواق والصحاب — وهرد عليك بالإسكندراني فوراً.</p>
+        </div>
+      </div>
+
+      <!-- Quick Chips -->
+      <div class="px-3 pt-2 bg-slate-900 border-t border-slate-800 flex gap-2 overflow-x-auto text-xs">
+        <button type="button" onclick="quickSend('قولي نكتة إسكندراني سريعة')" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 whitespace-nowrap font-bold">نكتة إسكندراني</button>
+        <button type="button" onclick="quickSend('رشحلي أكلة وحاجة حلوة في إسكندرية')" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-sky-300 whitespace-nowrap font-bold">أكلة إسكندراني</button>
+        <button type="button" onclick="quickSend('إيه أحدث زاوية كلام مع صحابي؟')" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-teal-300 whitespace-nowrap font-bold">زاوية الصحاب</button>
+        <button type="button" onclick="quickSend('حفزني بخطوة عملية النهاردة')" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 whitespace-nowrap font-bold">تحفيز سريع</button>
+      </div>
+
+      <form onsubmit="onSend(event)" class="p-3 bg-slate-900 flex gap-2">
+        <input id="inp" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 bg-slate-800 border border-slate-700 rounded-full px-4 py-2.5 text-sm outline-none focus:border-sky-400">
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">إرسال</button>
+      </form>
+    </section>
+
+    <!-- RADAR -->
+    <section id="t-radar" class="t-sec hidden flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-black">رادار الإشعارات والصحاب</h2>
+        <div class="flex items-center gap-2">
+          <select id="radar-cat" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs">
+            <option value="رادار صحابك (أولوية)">أولوية الصحاب</option>
+            <option value="اهتماماتك">اهتماماتك</option>
+            <option value="تذكير شخصي">تذكير شخصي</option>
+          </select>
+          <button type="button" onclick="pushAlert()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">إشعار جديد</button>
+        </div>
+      </div>
+      <div id="radar-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- PHOTO -->
+    <section id="t-photo" class="t-sec hidden flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+      <h2 class="text-xl font-black">استوديو تعديل الصور</h2>
+      <div class="flex flex-wrap gap-2 items-center">
+        <input type="file" id="img-file" accept="image/*" onchange="loadImg(event)" class="text-xs text-slate-300">
+        <input type="text" id="img-cmd" placeholder="مثال: سينمائي، أبيض وأسود، اكتب: أحلى مسا" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <button type="button" onclick="applyImgCmd()" class="px-4 py-2 rounded-xl bg-sky-600 font-bold text-xs">نفّذ الأمر</button>
+        <a id="img-dl" download="eskandarani-edit.png" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-xs flex items-center pointer-events-none opacity-50">تحميل</a>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button type="button" onclick="setFilterAndRun('سينمائي')" class="px-3 py-1.5 rounded-xl bg-slate-800">إضاءة بحر</button>
+        <button type="button" onclick="setFilterAndRun('أبيض وأسود')" class="px-3 py-1.5 rounded-xl bg-slate-800">أبيض وأسود</button>
+        <button type="button" onclick="setFilterAndRun('دافئ')" class="px-3 py-1.5 rounded-xl bg-slate-800">دافئ</button>
+        <button type="button" onclick="rotateImg()" class="px-3 py-1.5 rounded-xl bg-slate-800">تدوير 90°</button>
+      </div>
+      <canvas id="canvas" class="max-w-full rounded-2xl border border-slate-800 bg-slate-900"></canvas>
+    </section>
+
+    <!-- OFFLINE -->
+    <section id="t-offline" class="t-sec hidden flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+      <h2 class="text-xl font-black">دليل الأوفلاين والإسعافات الأولية</h2>
+      <div class="grid md:grid-cols-2 gap-3 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-rose-500/30 space-y-1">
+          <div class="font-extrabold text-rose-300">أرقام الطوارئ في مصر</div>
+          <div>الإسعاف: 123 • النجدة: 122 • المطافئ: 180</div>
+          <div class="text-xs text-slate-400">الكهرباء: 121 • الغاز: 129 • المياه: 125</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-sky-500/30 space-y-1">
+          <div class="font-extrabold text-sky-300">حروق وجروح</div>
+          <div>تبريد الحرق بماء جاري فاتر 10–20 دقيقة، وعدم وضع معجون أو ثلج مباشر.</div>
+        </div>
+      </div>
+
+      <!-- Quick Bill Splitter -->
+      <div class="p-4 rounded-2xl bg-slate-900 border border-amber-500/30 space-y-3 max-w-lg">
+        <div class="font-extrabold text-amber-300 text-sm">حاسبة قعدة الصحاب (تقسيم الحساب)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="bill-total" type="number" placeholder="إجمالي الحساب (ج.م)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+          <input id="bill-people" type="number" placeholder="عدد الأفراد" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="calcSplit()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">احسب</button>
+          <span id="bill-res" class="text-sm font-extrabold text-emerald-300"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 flex justify-around py-2 text-xs font-bold">
+    <button type="button" onclick="tab('chat')">الشات</button>
+    <button type="button" onclick="tab('radar')">الرادار</button>
+    <button type="button" onclick="tab('photo')">الصور</button>
+    <button type="button" onclick="tab('offline')">أوفلاين</button>
+  </nav>
+
+  <script>
+    const mem = {};
+    const store = {
+      get(k){ try{return localStorage.getItem(k);}catch(e){return mem[k]||null;} },
+      set(k,v){ try{localStorage.setItem(k,v);}catch(e){mem[k]=v;} },
+      del(k){ try{localStorage.removeItem(k);}catch(e){delete mem[k];} }
+    };
+    const esc = s => String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    let speakOn = false;
+    let pinMode = 'check';
+    let ownerUnlocked = !store.get('alex_pin_hash');
+    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند"}');
+    let alerts = JSON.parse(store.get('alex_alerts') || '[{"t":"تركيز صحابك","b":"متابعة الكورة والتريندات شغالة في الشلة."},{"t":"اهتماماتك","b":"راجع خطة المشاريع والأسواق النهاردة."}]');
+    let history = JSON.parse(store.get('alex_history') || '[]');
+
+    async function hashPin(pin){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function updatePinBtn(){
+      const btn = document.getElementById('pin-btn');
+      const hasPin = !!store.get('alex_pin_hash');
+      if(!hasPin) btn.textContent = 'تعيين رمز';
+      else btn.textContent = ownerUnlocked ? 'مفتوح (قفل)' : 'قفل المالك';
+    }
+
+    function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); clearTimeout(window.__t); window.__t=setTimeout(()=>el.classList.add('hidden'),2200); }
+    function tab(name){
+      document.querySelectorAll('.t-sec').forEach(s=>s.classList.add('hidden'));
+      document.getElementById('t-'+name).classList.remove('hidden');
+      document.querySelectorAll('.nav-b').forEach(b=>b.className='nav-b text-right px-4 py-3 rounded-2xl text-slate-400 hover:bg-slate-800 font-semibold text-sm');
+      const nb=document.getElementById('n-'+name); if(nb) nb.className='nav-b text-right px-4 py-3 rounded-2xl bg-sky-500/15 text-sky-300 font-bold text-sm';
+      if(name==='radar') renderAlerts();
+    }
+
+    function renderAlerts(){
+      document.getElementById('radar-list').innerHTML = alerts.map((a,i)=>`<div class="p-4 rounded-2xl bg-slate-900 border border-amber-500/30 flex items-start justify-between gap-3"><div><div class="font-extrabold text-amber-300 text-sm">${esc(a.t)}</div><div class="text-xs text-slate-300 mt-1">${esc(a.b)}</div></div><button type="button" onclick="delAlert(${i})" class="text-xs text-rose-400 hover:text-rose-300 font-bold">حذف</button></div>`).join('');
+    }
+    function delAlert(i){
+      alerts.splice(i,1);
+      store.set('alex_alerts', JSON.stringify(alerts));
+      renderAlerts();
+    }
+    function pushAlert(){
+      const cat = document.getElementById('radar-cat')?.value || 'رادار صحابك (أولوية)';
+      const item = { t: cat, b: 'تنبيه فوري بخصوص ' + prefs.friends + ' و' + prefs.user };
+      alerts.unshift(item); store.set('alex_alerts', JSON.stringify(alerts));
+      document.getElementById('banner-text').textContent = item.t + ': ' + item.b;
+      renderAlerts(); toast('وصل تنبيه جديد');
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('إسكندراني', { body: item.t + ': ' + item.b });
+      }
+    }
+    async function enableBrowserNotify(){
+      if(!('Notification' in window)){ toast('المتصفح لا يدعم الإشعارات'); return; }
+      const p = await Notification.requestPermission();
+      toast(p === 'granted' ? 'تم تفعيل الإشعارات' : 'لم يتم السماح بالإشعارات');
+    }
+
+    // PIN flow
+    function togglePinAction(){
+      const saved = store.get('alex_pin_hash');
+      if(saved && ownerUnlocked){ lockOwner(); return; }
+      pinMode = saved ? 'check' : 'set';
+      document.getElementById('pin-title').textContent = saved ? 'تأكيد رمز المالك' : 'تعيين رمز المالك';
+      document.getElementById('pin-desc').textContent = saved ? 'اكتب الرمز واضغط تم لفتح الإعدادات.' : 'اكتب رمز جديد لحماية الإعدادات واضغط تم.';
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-feedback').textContent = '';
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+    function lockOwner(){ ownerUnlocked = false; closeSettings(); updatePinBtn(); toast('تم قفل الإعدادات'); }
+    function resetPin(){ store.del('alex_pin_hash'); ownerUnlocked = true; closePinModal(); updatePinBtn(); toast('تم إعادة ضبط الرمز'); }
+    function closePinModal(){ document.getElementById('pin-modal').classList.add('hidden'); }
+    async function submitPin(){
+      const val = document.getElementById('pin-input').value.trim();
+      const fb = document.getElementById('pin-feedback');
+      if(!val){ fb.textContent = 'اكتب رمز الأول يا ابن جهتي.'; return; }
+      const h = await hashPin(val);
+      if(pinMode === 'set'){
+        store.set('alex_pin_hash', h);
+        ownerUnlocked = true;
+        closePinModal(); updatePinBtn();
+        toast('تم تعيين رمز المالك بنجاح');
+        openSettings();
+      } else {
+        if(h === store.get('alex_pin_hash')){
+          ownerUnlocked = true;
+          closePinModal(); updatePinBtn();
+          toast('تم الفتح، أهلاً بالمالك');
+          openSettings();
+        } else {
+          fb.textContent = 'الرمز غلط، جرب تاني.';
+        }
+      }
+    }
+
+    function openSettings(){
+      if(store.get('alex_pin_hash') && !ownerUnlocked){ togglePinAction(); return; }
+      document.getElementById('api-input').value = store.get('alex_key') || '';
+      document.getElementById('user-int-input').value = prefs.user;
+      document.getElementById('friends-int-input').value = prefs.friends;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettings(){ document.getElementById('settings-modal').classList.add('hidden'); }
+    function saveSettings(){
+      store.set('alex_key', document.getElementById('api-input').value.trim());
+      prefs.user = document.getElementById('user-int-input').value.trim() || prefs.user;
+      prefs.friends = document.getElementById('friends-int-input').value.trim() || prefs.friends;
+      store.set('alex_prefs', JSON.stringify(prefs));
+      document.getElementById('mode-lbl').textContent = store.get('alex_key') ? 'متصل بـ Gemini API' : 'وضع إسكندراني السريع جاهز';
+      closeSettings(); toast('تم حفظ الإعدادات');
+    }
+
+    function toggleSpeak(){
+      speakOn = !speakOn;
+      document.getElementById('spk-btn').textContent = 'صوت: ' + (speakOn ? 'on' : 'off');
+    }
+    let cachedVoices = [];
+    if('speechSynthesis' in window){
+      cachedVoices = speechSynthesis.getVoices();
+      speechSynthesis.onvoiceschanged = () => { cachedVoices = speechSynthesis.getVoices(); };
+    }
+    function say(txt){
+      if(!speakOn || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      const voices = (cachedVoices.length ? cachedVoices : speechSynthesis.getVoices()).filter(v => /ar/i.test(v.lang));
+      const eg = voices.find(v => /eg/i.test(v.lang)) || voices[0];
+      if(eg) u.voice = eg;
+      u.lang = 'ar-EG'; speechSynthesis.speak(u);
+    }
+
+    function addMsg(role, txt, save=true){
+      const h = document.getElementById('hero'); if(h) h.remove();
+      const box = document.getElementById('msgs');
+      const d = document.createElement('div');
+      d.className = `msg-in max-w-3xl mx-auto flex ${role==='user'?'justify-start':'justify-end'}`;
+      d.innerHTML = `<div class="${role==='user'?'bg-sky-600 text-white':'bg-slate-900 border border-slate-800 text-slate-100'} rounded-2xl px-4 py-2.5 text-sm max-w-[85%]">${esc(txt)}</div>`;
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+      if(save){
+        history.push({role, txt});
+        history = history.slice(-50);
+        store.set('alex_history', JSON.stringify(history));
+      }
+    }
+    function clearChat(){
+      history = [];
+      store.del('alex_history');
+      document.getElementById('msgs').innerHTML = '';
+      toast('تم مسح المحادثة');
+    }
+    function quickSend(t){ document.getElementById('inp').value = t; document.querySelector('#t-chat form').requestSubmit(); }
+
+    async function onSend(e){
+      e.preventDefault();
+      const inp = document.getElementById('inp');
+      const txt = inp.value.trim(); if(!txt) return;
+      inp.value = '';
+      addMsg('user', txt);
+      let reply = '';
+      const key = store.get('alex_key');
+      if(key){
+        try{
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ contents:[{role:'user',parts:[{text:txt}]}], systemInstruction:{parts:[{text:'أنت إسكندراني، رد باللهجة الإسكندرانية الحديثة فقط وبتركيز على اهتمامات الصحاب: '+prefs.friends}]} })
+          });
+          const j = await r.json();
+          reply = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }catch(err){}
+      }
+      if(!reply){
+        if(/نكتة/.test(txt)) reply = 'مرة إسكندراني راح البحر قاله: مالك هادي كده؟ البحر قاله: أصل المية خلصت من كتر السيلفي.';
+        else if(/أكلة|حلوة/.test(txt)) reply = 'كبدة من محطة الرمل أو سمك من الأنفوشي، وبعدها تحلية على الكورنيش.';
+        else if(/مخنوق|تعبان|زعلان/.test(txt)) reply = 'حقك عليا يا ابن جهتي، خد نفس عالبحر وفضفضلي، أنا سامعك ومش هسيبك.';
+        else if(/صحاب|كورة|تريند/.test(txt)) reply = `مركّز مع صحابك أهو (${prefs.friends})، تحب نطلع زاوية كلام ولا نعمل إشعار؟`;
+        else reply = `على عيني يا ابن جهتي، بخصوص "${txt}" رأيي نبدأ بخطوة سريعة وعملية النهاردة.`;
+      }
+      addMsg('bot', reply);
+      say(reply);
+    }
+
+    // Canvas photo editor
+    let baseImg = null, rotation = 0;
+    function loadImg(e){
+      const f = e.target.files[0]; if(!f) return;
+      const img = new Image();
+      img.onload = ()=>{
+        baseImg = img; rotation = 0;
+        drawCanvas('none', '');
+        const dl = document.getElementById('img-dl');
+        dl.classList.remove('pointer-events-none','opacity-50');
+      };
+      img.src = URL.createObjectURL(f);
+    }
+    function rotateImg(){
+      if(!baseImg){ toast('ارفع صورة الأول'); return; }
+      rotation = (rotation + 90) % 360;
+      applyImgCmd();
+    }
+    function setFilterAndRun(label){
+      document.getElementById('img-cmd').value = label;
+      applyImgCmd();
+    }
+    function drawCanvas(filterCss, textCmd){
+      const cv = document.getElementById('canvas');
+      const ctx = cv.getContext('2d');
+      const swap = rotation === 90 || rotation === 270;
+      const srcW = swap ? baseImg.height : baseImg.width;
+      const srcH = swap ? baseImg.width : baseImg.height;
+      cv.width = Math.min(srcW, 800);
+      cv.height = Math.round(srcH * (cv.width / srcW));
+      ctx.save();
+      ctx.filter = filterCss;
+      ctx.translate(cv.width/2, cv.height/2);
+      ctx.rotate(rotation * Math.PI / 180);
+      const drawW = swap ? cv.height : cv.width;
+      const drawH = swap ? cv.width : cv.height;
+      ctx.drawImage(baseImg, -drawW/2, -drawH/2, drawW, drawH);
+      ctx.restore();
+      const m = textCmd.match(/اكتب\s*[:：]\s*(.+)/i);
+      if(m){
+        const fs = Math.max(20, Math.round(cv.width * 0.045));
+        ctx.font = `bold ${fs}px Cairo, sans-serif`;
+        ctx.lineWidth = Math.max(3, Math.round(fs * 0.14));
+        ctx.strokeStyle = 'rgba(2,6,23,0.85)';
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeText(m[1], 24, cv.height - 24);
+        ctx.fillText(m[1], 24, cv.height - 24);
+      }
+      document.getElementById('img-dl').href = cv.toDataURL('image/png');
+    }
+    function applyImgCmd(){
+      if(!baseImg){ toast('ارفع صورة الأول'); return; }
+      const cmd = document.getElementById('img-cmd').value.trim();
+      let filterCss = 'brightness(1.08) contrast(1.1)';
+      if(/أبيض|اسود|grayscale/i.test(cmd)) filterCss = 'grayscale(100%) contrast(1.2)';
+      else if(/سينما|بحر|إسكندرية/i.test(cmd)) filterCss = 'contrast(1.15) saturate(1.35) hue-rotate(-10deg)';
+      else if(/دافئ|warm/i.test(cmd)) filterCss = 'sepia(0.35) saturate(1.25)';
+      drawCanvas(filterCss, cmd);
+      toast('تم تعديل الصورة');
+    }
+
+    function calcSplit(){
+      const total = parseFloat(document.getElementById('bill-total').value);
+      const people = parseInt(document.getElementById('bill-people').value, 10);
+      if(!total || !people || people <= 0){ toast('أدخل المبلغ وعدد الأفراد'); return; }
+      document.getElementById('bill-res').textContent = `نصيب الفرد: ${(total/people).toFixed(2)} ج.م`;
+    }
+
+    // Init
+    updatePinBtn();
+    if(store.get('alex_key')) document.getElementById('mode-lbl').textContent = 'متصل بـ Gemini API';
+    history.forEach(m => addMsg(m.role, m.txt, false));
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
