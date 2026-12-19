@@ -30,7 +30,7 @@
     @keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col md:flex-row">
+<body class="bg-slate-950 text-slate-100 min-h-[100dvh] flex flex-col md:flex-row pb-14 md:pb-0">
 
   <!-- Toast -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-sky-600 text-white px-4 py-2.5 rounded-2xl shadow-xl text-sm font-bold"></div>
@@ -66,7 +66,8 @@
       <div class="space-y-1">
         <label class="text-xs text-emerald-300 font-bold">موديل Gemini</label>
         <select id="model-input" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (موصى به)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
         </select>
       </div>
@@ -99,7 +100,7 @@
           </div>
           <div>
             <h1 class="text-lg font-black leading-none">إسكندراني</h1>
-            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.1</p>
+            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.2</p>
           </div>
         </div>
         <button type="button" onclick="togglePinAction()" id="pin-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">قفل المالك</button>
@@ -117,7 +118,7 @@
   </aside>
 
   <!-- Main -->
-  <main class="flex-1 flex flex-col h-full overflow-hidden pb-14 md:pb-0">
+  <main class="flex-1 flex flex-col min-h-0">
     <!-- Banner -->
     <div id="banner" class="mx-3 mt-2 px-4 py-2 rounded-2xl bg-sky-950/80 border border-amber-400/30 flex items-center justify-between gap-2 text-xs">
       <span id="banner-text" class="font-bold text-amber-200 truncate">رادار إسكندراني شغال: متابعة اهتماماتك واهتمامات صحابك.</span>
@@ -128,11 +129,11 @@
     </div>
 
     <!-- CHAT -->
-    <section id="t-chat" class="t-sec flex-1 flex flex-col overflow-hidden">
+    <section id="t-chat" class="t-sec flex-1 flex flex-col min-h-0">
       <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
           <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي</div>
-          <div id="mode-lbl" class="text-[11px] text-amber-300">غير متصل بـ Gemini (أضف المفتاح من الإعدادات)</div>
+          <div id="mode-lbl" class="text-[11px] text-amber-300">غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح</div>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="clearChat()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold">مسح</button>
@@ -157,7 +158,7 @@
         <button type="button" onclick="quickSend('حفزني بخطوة عملية النهاردة')" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 whitespace-nowrap font-bold">تحفيز سريع</button>
       </div>
 
-      <form onsubmit="onSend(event)" class="p-3 bg-slate-900 flex gap-2">
+      <form onsubmit="onSend(event)" class="sticky bottom-0 z-20 p-3 bg-slate-900 border-t border-slate-800 flex gap-2">
         <input id="inp" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 bg-slate-800 border border-slate-700 rounded-full px-4 py-2.5 text-sm outline-none focus:border-sky-400">
         <button id="send-btn" type="submit" class="px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">إرسال</button>
       </form>
@@ -227,7 +228,7 @@
   </main>
 
   <!-- Mobile Nav -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 flex justify-around py-2 text-xs font-bold">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 border-t border-slate-800 flex justify-around py-2 text-xs font-bold">
     <button type="button" onclick="tab('chat')">الشات</button>
     <button type="button" onclick="tab('radar')">الرادار</button>
     <button type="button" onclick="tab('photo')">الصور</button>
@@ -247,7 +248,7 @@
     let pinMode = 'check';
     let isSending = false;
     let ownerUnlocked = !store.get('alex_pin_hash');
-    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند","model":"gemini-2.5-flash","allowFallback":true}');
+    let prefs = JSON.parse(store.get('alex_prefs') || '{"user":"بورصة، مشاريع","friends":"كورة، تريند","model":"gemini-3.5-flash-lite","allowFallback":true}');
     let alerts = JSON.parse(store.get('alex_alerts') || '[{"t":"تركيز صحابك","b":"متابعة الكورة والتريندات شغالة في الشلة."},{"t":"اهتماماتك","b":"راجع خطة المشاريع والأسواق النهاردة."}]');
     let history = JSON.parse(store.get('alex_history') || '[]');
 
@@ -256,7 +257,7 @@
       const lbl = document.getElementById('mode-lbl');
       if(hasKey){
         lbl.className = 'text-[11px] text-emerald-400';
-        lbl.textContent = `متصل بـ Gemini (${prefs.model || 'gemini-2.5-flash'})`;
+        lbl.textContent = `متصل بـ Gemini (${prefs.model || 'gemini-3.5-flash-lite'})`;
       } else {
         lbl.className = 'text-[11px] text-amber-300';
         lbl.textContent = 'غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح';
@@ -348,7 +349,7 @@
     function openSettings(){
       if(store.get('alex_pin_hash') && !ownerUnlocked){ togglePinAction(); return; }
       document.getElementById('api-input').value = store.get('alex_key') || '';
-      document.getElementById('model-input').value = prefs.model || 'gemini-2.5-flash';
+      document.getElementById('model-input').value = prefs.model || 'gemini-3.5-flash-lite';
       document.getElementById('user-int-input').value = prefs.user;
       document.getElementById('friends-int-input').value = prefs.friends;
       document.getElementById('fallback-toggle').checked = prefs.allowFallback !== false;
@@ -357,7 +358,7 @@
     function closeSettings(){ document.getElementById('settings-modal').classList.add('hidden'); }
     function saveSettings(){
       store.set('alex_key', document.getElementById('api-input').value.trim());
-      prefs.model = document.getElementById('model-input').value || 'gemini-2.5-flash';
+      prefs.model = document.getElementById('model-input').value || 'gemini-3.5-flash-lite';
       prefs.user = document.getElementById('user-int-input').value.trim() || prefs.user;
       prefs.friends = document.getElementById('friends-int-input').value.trim() || prefs.friends;
       prefs.allowFallback = document.getElementById('fallback-toggle').checked;
@@ -432,7 +433,7 @@
 
       let reply = '';
       const key = (store.get('alex_key') || '').trim();
-      const model = prefs.model || 'gemini-2.5-flash';
+      const model = prefs.model || 'gemini-3.5-flash-lite';
 
       if(key){
         try{
