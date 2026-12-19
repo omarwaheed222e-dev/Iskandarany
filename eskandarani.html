@@ -56,7 +56,7 @@
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-white">إعدادات إسكندراني</h3>
+        <h3 class="font-extrabold text-base text-white">إعدادات إسكندراني — Omar Waheed</h3>
         <button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white"><i class="ph ph-x text-xl"></i></button>
       </div>
       <div class="space-y-1">
@@ -100,7 +100,7 @@
           </div>
           <div>
             <h1 class="text-lg font-black leading-none">إسكندراني</h1>
-            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.2</p>
+            <p class="text-[11px] text-sky-400 font-bold mt-1">نسخة مطورة v2.2 • Omar Waheed</p>
           </div>
         </div>
         <button type="button" onclick="togglePinAction()" id="pin-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">قفل المالك</button>
@@ -113,7 +113,7 @@
       </nav>
     </div>
     <div class="hidden md:block text-[11px] text-slate-400 border-t border-slate-800 pt-3">
-      © جميع الحقوق والأرباح محفوظة للمالك فقط.
+      © جميع الحقوق والأرباح محفوظة للمالك Omar Waheed فقط.
     </div>
   </aside>
 
@@ -132,7 +132,7 @@
     <section id="t-chat" class="t-sec flex-1 flex flex-col min-h-0">
       <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div>
-          <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي</div>
+          <div class="font-extrabold text-sm">عامل إيه يا ابن جهتي — Omar Waheed</div>
           <div id="mode-lbl" class="text-[11px] text-amber-300">غير متصل بـ Gemini — اضغط إعدادات وأضف المفتاح</div>
         </div>
         <div class="flex items-center gap-2">
@@ -144,7 +144,7 @@
 
       <div id="msgs" class="flex-1 overflow-y-auto p-4 space-y-3">
         <div id="hero" class="max-w-3xl mx-auto my-4 p-6 rounded-3xl bg-gradient-to-l from-sky-950 via-slate-900 to-cyan-950 border border-sky-500/30 space-y-3">
-          <div class="text-xs font-bold text-amber-300">قلعة قايتباي • مكتبة إسكندرية • كوبري ستانلي</div>
+          <div class="text-xs font-bold text-amber-300">قلعة قايتباي • مكتبة إسكندرية • كوبري ستانلي • Omar Waheed</div>
           <h2 class="text-3xl md:text-4xl font-black alex-grad">عامل إيه يا ابن جهتي</h2>
           <p class="text-sm text-slate-300">احكيلي يومك، اطلب حسبة، أو اسأل عن إسكندرية والأسواق والصحاب — وهرد عليك بالإسكندراني فوراً.</p>
         </div>
@@ -338,7 +338,7 @@
         if(h === store.get('alex_pin_hash')){
           ownerUnlocked = true;
           closePinModal(); updatePinBtn();
-          toast('تم الفتح، أهلاً بالمالك');
+          toast('تم الفتح، أهلاً بـ Omar Waheed');
           openSettings();
         } else {
           fb.textContent = 'الرمز غلط، جرب تاني.';
@@ -412,9 +412,9 @@
       let base = '';
       if(/نكتة/.test(txt)) base = 'مرة إسكندراني راح البحر قاله: مالك هادي كده؟ البحر قاله: أصل المية خلصت من كتر السيلفي.';
       else if(/أكلة|حلوة/.test(txt)) base = 'كبدة من محطة الرمل أو سمك من الأنفوشي، وبعدها تحلية على الكورنيش.';
-      else if(/مخنوق|تعبان|زعلان/.test(txt)) base = 'حقك عليا يا ابن جهتي، خد نفس عالبحر وفضفضلي، أنا سامعك ومش هسيبك.';
+      else if(/مخنوق|تعبان|زعلان/.test(txt)) base = 'حقك عليا يا Omar Waheed، خد نفس عالبحر وفضفضلي، أنا سامعك ومش هسيبك.';
       else if(/صحاب|كورة|تريند/.test(txt)) base = `مركّز مع صحابك أهو (${prefs.friends})، تحب نطلع زاوية كلام ولا نعمل إشعار؟`;
-      else base = `على عيني يا ابن جهتي، بخصوص "${txt}" رأيي نبدأ بخطوة سريعة وعملية النهاردة.`;
+      else base = `على عيني يا Omar Waheed، بخصوص "${txt}" رأيي نبدأ بخطوة سريعة وعملية النهاردة.`;
       return reason ? `${base}\n\n[تنبيه اتصال: ${reason}]` : base;
     }
 
@@ -453,7 +453,7 @@
               contents,
               systemInstruction: {
                 parts: [{
-                  text: `أنت إسكندراني، رد باللهجة الإسكندرانية الحديثة بتفاعل حقيقي وطبيعي بدون قوالب ثابتة. اهتمامات المستخدم: ${prefs.user}. اهتمامات الصحاب (أولوية): ${prefs.friends}.`
+                  text: `أنت إسكندراني، مساعد Omar Waheed. رد باللهجة الإسكندرانية الحديثة بتفاعل حقيقي وطبيعي بدون قوالب ثابتة. اهتمامات المستخدم: ${prefs.user}. اهتمامات الصحاب (أولوية): ${prefs.friends}.`
                 }]
               }
             })
